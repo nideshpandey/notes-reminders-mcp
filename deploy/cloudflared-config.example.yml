@@ -1,0 +1,22 @@
+# Cloudflare Tunnel (alternative to Tailscale Funnel). Needs a domain whose DNS is on Cloudflare.
+#
+# 1. Install cloudflared (pick your architecture from github.com/cloudflare/cloudflared/releases):
+#      curl -L -o cloudflared.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-arm64.deb
+#      sudo dpkg -i cloudflared.deb
+# 2. Create the tunnel and DNS record:
+#      cloudflared tunnel login
+#      cloudflared tunnel create notes-mcp
+#      cloudflared tunnel route dns notes-mcp mcp.yourdomain.com
+# 3. Copy this file to /etc/cloudflared/config.yml, fill in the tunnel ID and hostname,
+#    and copy ~/.cloudflared/<TUNNEL-ID>.json to /etc/cloudflared/
+# 4. Run it as a service:
+#      sudo cloudflared service install
+#      sudo systemctl enable --now cloudflared
+
+tunnel: YOUR-TUNNEL-ID
+credentials-file: /etc/cloudflared/YOUR-TUNNEL-ID.json
+
+ingress:
+  - hostname: mcp.yourdomain.com
+    service: http://127.0.0.1:8787
+  - service: http_status:404

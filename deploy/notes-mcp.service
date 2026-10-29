@@ -1,0 +1,24 @@
+[Unit]
+Description=Notes & Reminders MCP server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Replace "pi" with your username in the 4 places below (run `whoami` and `pwd` to check).
+User=pi
+WorkingDirectory=/home/pi/notes-reminders-mcp
+Environment=NODE_ENV=production
+Environment=NRMCP_HOME=/home/pi/notes-reminders-mcp
+ExecStart=/usr/bin/node dist/server.js
+Restart=always
+RestartSec=5
+
+# Light hardening: the server may only write to its own folder.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/home/pi/notes-reminders-mcp
+
+[Install]
+WantedBy=multi-user.target

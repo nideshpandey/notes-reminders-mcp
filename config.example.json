@@ -1,0 +1,22 @@
+{
+  "timezone": "UTC",
+  "defaults": {
+    "reminders": "todoist",
+    "notes": "notion"
+  },
+  "appleFallback": {
+    "mode": "ask",
+    "reminders": "todoist",
+    "notes": "notion"
+  },
+  "server": {
+    "port": 8787,
+    "host": "127.0.0.1"
+  },
+  "todoist": {
+    "defaultProject": ""
+  },
+  "notion": {
+    "parentPageId": ""
+  }
+}

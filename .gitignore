@@ -1,0 +1,8 @@
+node_modules/
+dist/
+
+# Your secrets and personal settings — never commit these
+.env
+config.json
+data/
+*.tmp
