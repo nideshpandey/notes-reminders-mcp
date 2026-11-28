@@ -2,7 +2,7 @@
 
 A self-hosted MCP server that lets an AI assistant save notes and reminders directly into your own apps.
 Say "remind me to call mom tomorrow at 6pm" or "note this down" in Claude, and the item is created in
-Todoist or Notion.
+Todoist, Microsoft To Do, Notion, OneNote or Obsidian.
 
 Run it on a Raspberry Pi, home server or VPS. It works with Claude (web, mobile, desktop) and any MCP client.
 
@@ -11,9 +11,12 @@ Run it on a Raspberry Pi, home server or VPS. It works with Claude (web, mobile,
 | App | Type | Needs |
 |---|---|---|
 | Todoist | Reminders | API token |
+| Microsoft To Do | Reminders | Microsoft sign-in |
 | Notion | Notes | Integration token |
+| OneNote | Notes | Microsoft sign-in (same as To Do) |
+| Obsidian | Notes | Vault folder synced to the server |
 
-Set up only the apps you use. Each app turns on automatically once its token is configured.
+Set up only the apps you use. Each app turns on automatically once its token, sign-in or folder is configured.
 
 ## How it works
 
@@ -21,7 +24,7 @@ Set up only the apps you use. Each app turns on automatically once its token is 
 Claude (web/mobile/desktop) -> HTTPS -> Tailscale Funnel -> your server :8787 -> app APIs
 ```
 
-- Due dates like "tomorrow at 6pm" or "every Monday 9am" are passed to Todoist, which understands them.
+- Due dates like "tomorrow at 6pm" or "every weekday 9:30am" are understood in your time zone.
 - Requests for Apple Notes or Apple Reminders save nothing; the assistant asks which connected app to use instead.
 
 ## Requirements
@@ -37,7 +40,7 @@ Claude (web/mobile/desktop) -> HTTPS -> Tailscale Funnel -> your server :8787 ->
 ```bash
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt install -y nodejs git
-git clone https://github.com/<you>/notes-reminders-mcp.git
+git clone https://github.com/nideshpandey/notes-reminders-mcp.git
 cd notes-reminders-mcp
 npm ci && npm run build
 ```
@@ -55,7 +58,8 @@ Edit `config.json`:
 | Key | Description |
 |---|---|
 | `timezone` | Your IANA time zone, for example `Asia/Kathmandu` or `Europe/London` |
-| `defaults.reminders` / `defaults.notes` | App used when none is named (`todoist`, `notion`) |
+| `defaults.reminders` | `todoist` or `microsoft_todo` |
+| `defaults.notes` | `notion`, `onenote` or `obsidian` |
 | `appleFallback.mode` | `ask` (assistant asks which app to use) or `default` (uses the apps set in `appleFallback`) |
 
 ### 3. Connect your apps
@@ -63,12 +67,29 @@ Edit `config.json`:
 **Todoist**
 1. Todoist > Settings > Integrations > Developer: copy the API token into `TODOIST_API_TOKEN` in `.env`.
 2. Todoist > Settings > General: set your time zone.
-3. Optional: set `todoist.defaultProject` in `config.json` (empty means Inbox).
 
 **Notion**
 1. Create an internal integration at https://www.notion.so/profile/integrations and copy the secret into `NOTION_TOKEN`.
 2. Create a page for new notes, open its `...` menu > Connections, and add your integration.
 3. Put the page ID (last 32 characters of the page URL) in `notion.parentPageId` in `config.json`.
+
+**Obsidian**
+1. Sync your vault to the server, for example with Syncthing (`sudo apt install syncthing`) or Git.
+   A vault stored only in iCloud cannot be reached from Linux.
+2. Set `obsidian.vaultPath` in `config.json`. Optional: `defaultFolder` (default `Inbox`).
+3. If you run the server as a service, add the vault path to `ReadWritePaths` in the service file (step 4).
+
+**Microsoft To Do and OneNote**
+1. Personal accounts only: sign up at https://azure.microsoft.com/free to get a free directory.
+   Microsoft no longer allows app registrations without one.
+2. At https://entra.microsoft.com go to App registrations > New registration.
+   Choose "Accounts in any organizational directory and personal Microsoft accounts" and register.
+3. Copy the Application (client) ID into `MS_CLIENT_ID` in `.env`.
+4. Under Authentication > Advanced settings, set "Allow public client flows" to Yes and save.
+5. On the server, run `npm run login microsoft`, open https://microsoft.com/devicelogin, enter the code and sign in.
+
+Optional settings: `microsoftTodo.defaultList` and `onenote.defaultSection` (format `Notebook/Section`).
+Check what is enabled with `npm run login status`.
 
 Test the server:
 
@@ -117,28 +138,50 @@ This works on the web, mobile and desktop apps. Allow the tools when Claude firs
 Other MCP clients can use `https://<your-address>/mcp` with the header `Authorization: Bearer <MCP_SECRET>`.
 To use Claude Desktop on the same machine without a tunnel, run the server with `node dist/server.js --stdio`.
 
-Optional: add this to your Claude preferences so items are saved without asking:
-"When I ask to be reminded of something or to note something down, save it with the Notes & Reminders tools."
+### 7. Install the skill (recommended)
+
+The `skill/notes-reminders` folder is an Agent Skill that teaches Claude when and how to use these tools.
+With it, Claude shows a preview and asks your permission before saving, asks about unclear times
+("9 AM or 9 PM?"), handles several items at once, and never claims something was saved when it was not.
+
+claude.ai (web, mobile, desktop):
+
+```bash
+cd skill && zip -r notes-reminders.zip notes-reminders
+```
+
+Then go to Customize > Skills > + > Create skill > Upload a skill and choose `notes-reminders.zip`.
+Skills need code execution turned on (Settings > Capabilities).
+
+Claude Code:
+
+```bash
+cp -r skill/notes-reminders ~/.claude/skills/
+```
+
+The skill only adds guidance. The connector from step 6 is still required. Without the skill, the tools
+still work; just be explicit, for example "create a reminder ..." or "save a note ...".
 
 ## Usage
 
 | Tool | Purpose |
 |---|---|
-| `create_reminder` | Create a task with optional due time, repeat, project and priority |
-| `list_reminders` | Show upcoming tasks or filter them (Todoist filters like `today` or `#Work`) |
+| `create_reminder` | Create a task with optional due time, repeat, list and priority |
+| `list_reminders` | Show upcoming tasks or search them |
 | `complete_reminder` | Mark a task as done |
-| `create_note` | Save a note, optionally under a named page |
+| `create_note` | Save a note, optionally into a folder, section or page |
 | `search_notes` | Find existing notes |
-| `list_apps` | Show connected apps, projects and the current time |
+| `list_apps` | Show connected apps, lists, folders and the current time |
 
 Example prompts:
 
 - "Remind me every Monday at 9am to water the plants"
-- "Add pay rent to my Personal project on Nov 1 at 10am, urgent"
-- "Note this down: trip ideas for Pokhara"
+- "Add buy rice to my Shopping list in Microsoft To Do"
+- "Save these meeting notes in Obsidian under Work/Meetings"
 - "What is on my to-do list today?"
 
-A successful save always replies with "Reminder created in ..." or "Note saved in ...".
+With the skill installed, Claude shows a preview first and saves after you reply "yes". A successful save
+always replies with "Reminder created in ..." or "Note saved in ...".
 
 ## Updating
 
@@ -146,31 +189,35 @@ A successful save always replies with "Reminder created in ..." or "Note saved i
 git pull && npm ci && npm run build && sudo systemctl restart notes-mcp
 ```
 
-Your `.env` and `config.json` are kept.
+Your `.env`, `config.json` and sign-ins are kept.
 
 ## Security
 
 - The connector URL contains your secret. Keep it private, and change `MCP_SECRET` if it leaks.
 - The server listens only on `127.0.0.1` and rejects requests without the secret.
-- `.env` and `config.json` are excluded from Git. Never commit them.
+- `.env`, `config.json` and `data/` (sign-in tokens) are excluded from Git. Never commit them.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
 | Address not reachable | Run `tailscale funnel status`; it must show "Funnel on". Wait a few minutes for DNS. |
-| Claude replies but nothing is saved | Ask it to "save it", or add the preference text above |
-| Wrong due time | Check the time zone in Todoist and `timezone` in `config.json` |
-| Project not found | Ask "which apps are connected?" to see the exact names |
+| Claude replies but nothing is saved | Ask it to "save it", or install the skill (step 7) |
+| Wrong due time | Check `timezone` in `config.json` and the time zone in Todoist |
+| List, project or section not found | Ask "which apps are connected?" to see the exact names |
 | Notion page not found | Share the page with your integration (`...` > Connections) |
+| Obsidian write error | Add the vault path to `ReadWritePaths` and restart the service |
+| Microsoft sign-in expired | Run `npm run login microsoft` again |
+| Microsoft error AADSTS7000218 | Enable "Allow public client flows" |
 
 ## Development
 
 ```bash
-node test/mock-apis.mjs     # fake Todoist and Notion APIs on port 9911
+node test/mock-apis.mjs     # fake Todoist, Notion and Microsoft APIs on port 9911
 ```
 
-Run the server with `TODOIST_BASE_URL` and `NOTION_BASE_URL` set to `http://127.0.0.1:9911`, then run
+Run the server against the mocks with `TODOIST_BASE_URL`, `NOTION_BASE_URL`, `MS_LOGIN_BASE_URL` and
+`MS_GRAPH_BASE_URL` pointing to `http://127.0.0.1:9911` (Microsoft paths: `/mslogin` and `/v1.0`), then run
 `MCP_URL=http://127.0.0.1:8787/mcp/<secret> node test/smoke-all.mjs`.
 
 To add an app, implement `RemindersProvider` or `NotesProvider` from `src/providers/types.ts` and register it in
@@ -178,8 +225,8 @@ To add an app, implement `RemindersProvider` or `NotesProvider` from `src/provid
 
 ## Roadmap
 
-- Microsoft To Do, OneNote, Obsidian, TickTick and Google Tasks
 - Apple Notes and Apple Reminders through a separate Mac server
+- TickTick and Google Tasks
 - Docker image
 
 ## License

@@ -7,7 +7,7 @@ import { loadConfig, secrets } from "./config.js";
 import { buildProviders } from "./providers/index.js";
 import { registerTools } from "./tools.js";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 const cfg = loadConfig();
 const providers = buildProviders(cfg);
 

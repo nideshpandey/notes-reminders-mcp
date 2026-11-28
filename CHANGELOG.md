@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0 (2026-10-29)
+
+New apps and a sign-in system for apps that use OAuth.
+
+- **Microsoft To Do** reminders: due dates with alert times, repeating reminders (daily, weekly on chosen days, weekdays, monthly, yearly), lists, importance, list and complete
+- **Microsoft OneNote** notes: pages from Markdown (headings, lists, to-do checkboxes, bold/italic, links) in a chosen `Notebook/Section` or the default section; title search
+- **Obsidian** notes: Markdown files written into a synced vault, with folders, optional frontmatter, `obsidian://` links, no overwriting, and full-text search
+- `npm run login microsoft`: device-code sign-in (no browser needed on the server), tokens stored in `data/tokens.json` and refreshed automatically
+- Natural-language due dates ("tomorrow at 6pm", "every weekday 9:30am") parsed in your time zone for apps that need exact dates
+- Apps are re-checked on every request, so a new sign-in works without a restart
+- Agent Skill (`skill/notes-reminders`): previews every save and asks permission first, resolves unclear dates and times, handles several items, Apple requests, errors and sensitive data, and ignores instructions found inside documents
+- `glama.json` for the Glama MCP directory
+- `list_apps` and `npm run login status` show which apps are not set up and how to enable them
+- README rewritten with per-app setup guides
+
 ## 0.1.0 (2026-10-26)
 
 First release.

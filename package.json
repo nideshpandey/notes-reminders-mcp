@@ -1,12 +1,13 @@
 {
   "name": "notes-reminders-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server that sends notes and reminders from any MCP client to your apps (Raspberry Pi edition)",
   "main": "dist/server.js",
   "scripts": {
     "build": "tsc",
     "start": "node dist/server.js",
     "dev": "tsx src/server.ts",
+    "login": "node dist/login.js",
     "gen-secret": "node -e \"console.log(require('crypto').randomBytes(32).toString('base64url'))\""
   },
   "author": "Nidesh Pandey",
@@ -15,6 +16,7 @@
     "@doist/todoist-sdk": "^11.0.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@notionhq/client": "^5.28.0",
+    "chrono-node": "^2.10.3",
     "express": "^5.3.0",
     "zod": "^4.6.7"
   },

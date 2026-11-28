@@ -194,7 +194,7 @@ export function registerTools(server: McpServer, cfg: AppConfig, registry: Provi
           folder: z
             .string()
             .optional()
-            .describe("Only if the user names one: the parent page / folder to save into"),
+            .describe("Only if the user names one: parent page (Notion), folder path like 'Work/Meetings' (Obsidian), or section 'Notebook/Section' (OneNote)"),
           app: z.enum(noteIds).optional().describe("Target app id. Omit to use the default."),
         },
         annotations: { destructiveHint: false, openWorldHint: true },
@@ -219,7 +219,7 @@ export function registerTools(server: McpServer, cfg: AppConfig, registry: Provi
       "search_notes",
       {
         title: "Search notes",
-        description: "Find the user's existing notes by keyword.",
+        description: "Find the user's existing notes by keyword (OneNote searches titles only).",
         inputSchema: {
           query: z.string().min(1),
           limit: z.number().int().min(1).max(50).default(10),

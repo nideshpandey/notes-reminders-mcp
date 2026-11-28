@@ -19,6 +19,8 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ReadWritePaths=/home/pi/notes-reminders-mcp
+# Using Obsidian? Add your vault folder so notes can be written, e.g.:
+# ReadWritePaths=/home/pi/notes-reminders-mcp /home/pi/ObsidianVault
 
 [Install]
 WantedBy=multi-user.target

@@ -34,6 +34,28 @@ export interface AppConfig {
     /** ID of the Notion page that new notes are created under. */
     parentPageId?: string;
   };
+  obsidian?: {
+    /** Absolute path of the vault folder on this server. */
+    vaultPath?: string;
+    /** Folder inside the vault for new notes, e.g. "Inbox". Empty = vault root. */
+    defaultFolder?: string;
+    /** Vault name as shown in Obsidian (for obsidian:// links). Defaults to the folder name. */
+    vaultName?: string;
+    /** Add created/source properties at the top of each note. Default true. */
+    frontmatter?: boolean;
+  };
+  microsoft?: {
+    /** "common" (personal + work/school), "consumers" (personal only) or your tenant ID. */
+    tenant?: string;
+  };
+  microsoftTodo?: {
+    /** List used when none is given. Empty = your default "Tasks" list. */
+    defaultList?: string;
+  };
+  onenote?: {
+    /** "Notebook/Section" or "Section" for new notes. Empty = your default notebook's Quick Notes. */
+    defaultSection?: string;
+  };
 }
 
 const DEFAULTS: AppConfig = {
@@ -93,6 +115,10 @@ export const secrets = {
   },
   get notionToken(): string | undefined {
     return process.env.NOTION_TOKEN;
+  },
+  /** Application (client) ID of your Azure app registration. Not a secret, but kept with the others. */
+  get msClientId(): string | undefined {
+    return process.env.MS_CLIENT_ID;
   },
   /** Only used by tests to point adapters at a mock server. */
   get todoistBaseUrl(): string | undefined {

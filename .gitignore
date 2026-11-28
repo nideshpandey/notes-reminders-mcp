@@ -1,8 +1,49 @@
+# Dependencies and build output
 node_modules/
 dist/
+*.tsbuildinfo
+.npm/
 
-# Your secrets and personal settings — never commit these
+# Your secrets and personal settings. Never commit these.
 .env
+.env.*
+!.env.example
 config.json
 data/
+*.pem
+*.key
+
+# Your filled-in Cloudflare Tunnel config and credentials
+deploy/cloudflared-config.yml
+deploy/*.json
+.cloudflared/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Test and coverage output
+coverage/
+.nyc_output/
+
+# Temporary files and archives (skill zips, release zips)
 *.tmp
+tmp/
+*.zip
+
+# Operating system files
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

@@ -36,7 +36,7 @@ export interface NoteItem {
   id: string;
   title: string;
   url?: string;
-  /** Where it was saved, e.g. a parent page or folder name. */
+  /** Where it was saved, e.g. "Inbox/Trip ideas.md" or "Work/Meetings". */
   location?: string;
   snippet?: string;
 }
@@ -70,7 +70,7 @@ export interface NotesProvider extends ProviderBase {
   listFolders?(): Promise<string[]>;
 }
 
-/** Thrown when an app cannot run in this environment (e.g. Apple apps on a Linux server). */
+/** Thrown when an app cannot run in this environment (e.g. Apple apps on the Pi). */
 export class UnavailableHereError extends Error {
   constructor(message: string) {
     super(message);

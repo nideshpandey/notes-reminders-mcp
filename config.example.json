@@ -18,5 +18,20 @@
   },
   "notion": {
     "parentPageId": ""
+  },
+  "obsidian": {
+    "vaultPath": "",
+    "defaultFolder": "Inbox",
+    "vaultName": "",
+    "frontmatter": true
+  },
+  "microsoft": {
+    "tenant": "common"
+  },
+  "microsoftTodo": {
+    "defaultList": ""
+  },
+  "onenote": {
+    "defaultSection": ""
   }
 }
