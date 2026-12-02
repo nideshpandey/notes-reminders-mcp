@@ -1,0 +1,23 @@
+# Keep secrets, local data and build output out of the Docker image.
+.env
+.env.*
+config.json
+data/
+node_modules/
+dist/
+*.pem
+*.key
+
+# Not needed inside the image
+.git/
+.github/
+test/
+skill/
+deploy/
+coverage/
+*.log
+*.zip
+*.tmp
+.DS_Store
+.vscode/
+.idea/

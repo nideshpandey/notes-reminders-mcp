@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 (2026-12-03)
+
+- Dockerfile and `.dockerignore`: two-stage build, runs as a non-root user, starts in stdio mode by default
+  (for MCP directories such as Glama and local MCP clients) and in HTTP mode by overriding the command
+- Clean shutdown on Ctrl+C and `docker stop`
+- README: "Run with Docker" section
+
 ## 0.2.0 (2026-10-29)
 
 New apps and a sign-in system for apps that use OAuth.

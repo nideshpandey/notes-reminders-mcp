@@ -162,6 +162,31 @@ cp -r skill/notes-reminders ~/.claude/skills/
 The skill only adds guidance. The connector from step 6 is still required. Without the skill, the tools
 still work; just be explicit, for example "create a reminder ..." or "save a note ...".
 
+## Run with Docker (optional)
+
+Instead of steps 1 and 4, you can run the server in Docker. Do steps 2 and 3 first so `.env` and
+`config.json` exist, then:
+
+```bash
+mkdir -p data
+docker build -t notes-reminders-mcp .
+docker run -d --name notes-mcp --restart unless-stopped \
+  -v "$PWD/.env:/app/.env:ro" \
+  -v "$PWD/config.json:/app/config.json:ro" \
+  -v "$PWD/data:/app/data" \
+  -p 127.0.0.1:8787:8787 \
+  notes-reminders-mcp node dist/server.js
+```
+
+- `node dist/server.js` at the end starts HTTP mode. Without it, the image starts in stdio mode.
+- The port is published on `127.0.0.1` only, so Tailscale Funnel (step 5) works the same way.
+- Obsidian: also mount your vault, for example `-v /home/pi/ObsidianVault:/vault`, and set
+  `obsidian.vaultPath` to `/vault`.
+- Microsoft sign-in: `docker exec -it notes-mcp npm run login microsoft`.
+- The container runs as user ID 1000. If `data/` or your vault belongs to another user, run
+  `sudo chown 1000:1000 data`.
+- To update: `git pull`, run `docker build` again, then `docker rm -f notes-mcp` and the `docker run` command again.
+
 ## Usage
 
 | Tool | Purpose |
@@ -227,7 +252,7 @@ To add an app, implement `RemindersProvider` or `NotesProvider` from `src/provid
 
 - Apple Notes and Apple Reminders through a separate Mac server
 - TickTick and Google Tasks
-- Docker image
+- Prebuilt Docker image on GitHub Container Registry
 
 ## License
 

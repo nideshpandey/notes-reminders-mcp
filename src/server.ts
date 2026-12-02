@@ -7,7 +7,7 @@ import { loadConfig, secrets } from "./config.js";
 import { buildProviders } from "./providers/index.js";
 import { registerTools } from "./tools.js";
 
-const VERSION = "0.2.0";
+const VERSION = "0.2.1";
 const cfg = loadConfig();
 const providers = buildProviders(cfg);
 
@@ -39,6 +39,9 @@ function safeEqual(a: string, b: string): boolean {
 
 // ------------------------------------------------------------------ stdio mode
 // `node dist/server.js --stdio` lets you test the same tools in Claude Desktop locally.
+// Exit cleanly on Ctrl+C or `docker stop` (Node ignores SIGTERM by default when it runs as PID 1).
+for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => process.exit(0));
+
 if (process.argv.includes("--stdio")) {
   const server = createServer();
   await server.connect(new StdioServerTransport());

@@ -1,6 +1,6 @@
 {
   "name": "notes-reminders-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "MCP server that sends notes and reminders from any MCP client to your apps (Raspberry Pi edition)",
   "main": "dist/server.js",
   "scripts": {
